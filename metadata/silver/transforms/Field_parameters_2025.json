@@ -1,0 +1,62 @@
+{
+  "keep_cols": [
+    "timestamp",
+    "Patient",
+    "Fr",
+    "Field",
+    "Gantry angle [deg]",
+    "No. of spots",
+    "Min. beam energy [MeV]",
+    "Max. beam energy [MeV]",
+    "U scanning range [cm]",
+    "T scanning range [cm]"
+  ],
+
+  "rename": {
+    "Patient": "patient_id",
+    "Fr": "fraction",
+    "Field": "field",
+    "Gantry angle [deg]": "gantry_angle",
+    "No. of spots": "num_spots",
+    "Min. beam energy [MeV]": "min_beam_energy",
+    "Max. beam energy [MeV]": "max_beam_energy",
+    "U scanning range [cm]": "u_scanning_range",
+    "T scanning range [cm]": "t_scanning_range"
+  },
+
+  "coerce": {
+    "patient_id": "string",
+    "fraction": "Int64",
+    "field": "string",
+    "gantry_angle": "Float64",
+    "num_spots": "Int64",
+    "min_beam_energy": "Float64",
+    "max_beam_energy": "Float64",
+    "u_scanning_range": "Float64",
+    "t_scanning_range": "Float64"
+  },
+
+  "required": ["timestamp", "patient_id", "fraction", "field"],
+
+  "dedupe": {
+    "keys": ["patient_id", "fraction", "field", "timestamp"],
+    "tie_break": "row_hash"
+  },
+
+  "ranges_soft": {
+    "gantry_angle": { "between": [-180, 180] },
+    "min_beam_energy": { "between": [50, 130] },
+    "max_beam_energy": { "between": [80, 230] },
+    "num_spots": { "gte": 0 }
+  },
+
+  "sort_by": ["timestamp", "patient_id", "fraction", "field"],
+
+  "units": {
+    "gantry_angle": "deg",
+    "min_beam_energy": "MeV",
+    "max_beam_energy": "MeV",
+    "u_scanning_range": "cm",
+    "t_scanning_range": "cm"
+  }
+}

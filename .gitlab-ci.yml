@@ -1,0 +1,230 @@
+stages:
+  - lint
+  - typecheck
+  - test
+  - build
+  - release
+
+variables:
+  PIP_CACHE_DIR: ".cache/pip"
+
+  # ---------------------------
+  # App paths used during CI runs
+  # ---------------------------
+  GANTRY_DATA_ROOT: "$CI_PROJECT_DIR/data"
+  GANTRY_METADATA_ROOT: "$CI_PROJECT_DIR/metadata"
+  GANTRY_LANDING: "$CI_PROJECT_DIR/data/landing"
+
+  # ---------------------------
+  # Container image names (GitLab registry)
+  # ---------------------------
+  IMAGE_PIPELINE: "$CI_REGISTRY_IMAGE/cpt-ops-log"
+  IMAGE_DASH: "$CI_REGISTRY_IMAGE/cpt-ops-log-dashboard"
+
+  # ---------------------------
+  # Base image for *your* Dockerfiles (Debian Trixie slim)
+  # Pulled via GitLab Dependency Proxy to avoid Docker Hub limits
+  # ---------------------------
+  BASE_IMAGE: "$CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX/python:3.12-slim-trixie"
+
+  # Python image for CI jobs (lint/test/etc.)
+  CI_PY_IMAGE: "$CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX/python:3.12-slim-trixie"
+
+  # ---------------------------
+  # DinD images
+  # Keep your mirrored images (already in your registry)
+  # ---------------------------
+  DOCKER_CI_IMAGE: "$CI_REGISTRY_IMAGE/mirror/docker:27.2.0"
+  DOCKER_DIND_IMAGE: "$CI_REGISTRY_IMAGE/mirror/docker:27.2.0-dind"
+
+default:
+  image: "$CI_PY_IMAGE"
+  cache:
+    key: "$CI_PROJECT_NAME-pip"
+    paths:
+      - .cache/pip
+  before_script:
+    - python --version
+    - python -m pip install -U pip
+    - python -m pip install -e .[dev]
+
+# ---------------------------
+# Lint / Typecheck / Test
+# ---------------------------
+
+lint:
+  stage: lint
+  script:
+    - ruff --version
+    - ruff check .
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+typecheck:
+  stage: typecheck
+  script:
+    - mypy --version
+    - mypy src
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+test:
+  stage: test
+  script:
+    - mkdir -p "$GANTRY_LANDING"
+    - pytest -q --maxfail=1 --disable-warnings --cov=./ --cov-report=xml:reports/coverage.xml
+  artifacts:
+    when: always
+    paths:
+      - reports/coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: reports/coverage.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+# ---------------------------
+# Docker build common (DinD)
+# ---------------------------
+
+.docker-common:
+  image: "$DOCKER_CI_IMAGE"
+  services:
+    - name: "$DOCKER_DIND_IMAGE"
+      alias: docker
+      command: ["--mtu=1440"]
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: "tcp://docker:2375"
+  before_script:
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        export TAG="$CI_COMMIT_TAG"
+      else
+        export TAG="$CI_COMMIT_SHORT_SHA"
+      fi
+      echo "Resolved TAG=$TAG"
+      echo "CI_REGISTRY=$CI_REGISTRY"
+      echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
+      echo "Pipeline image:  $IMAGE_PIPELINE:$TAG"
+      echo "Dashboard image: $IMAGE_DASH:$TAG"
+      echo "Dockerfile BASE_IMAGE: $BASE_IMAGE"
+
+    - |
+      for i in $(seq 1 30); do
+        docker info >/dev/null 2>&1 && break
+        echo "Waiting for docker daemon..."
+        sleep 1
+      done
+
+    - docker version
+
+    # Login for pushes to GitLab registry
+    - echo "$CI_JOB_TOKEN" | docker login -u gitlab-ci-token --password-stdin "$CI_REGISTRY"
+
+    # Login to Dependency Proxy so Docker can pull BASE_IMAGE during docker build
+    - |
+      if [ -n "$CI_DEPENDENCY_PROXY_SERVER" ] && [ -n "$CI_DEPENDENCY_PROXY_USER" ] && [ -n "$CI_DEPENDENCY_PROXY_PASSWORD" ]; then
+        echo "$CI_DEPENDENCY_PROXY_PASSWORD" | docker login -u "$CI_DEPENDENCY_PROXY_USER" --password-stdin "$CI_DEPENDENCY_PROXY_SERVER"
+      else
+        echo "Dependency Proxy variables not present; docker build may pull directly from upstream."
+      fi
+
+# ---------------------------
+# Build images
+# ---------------------------
+
+build:pipe:
+  stage: build
+  needs:
+    - job: test
+      artifacts: false
+  extends: [.docker-common]
+  script:
+    - echo "Building pipeline image as $IMAGE_PIPELINE:$TAG"
+    - docker build -f Dockerfile.pipeline --build-arg BASE_IMAGE="$BASE_IMAGE" -t "$IMAGE_PIPELINE:$TAG" .
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        docker push "$IMAGE_PIPELINE:$TAG"
+      else
+        echo "Not a tag pipeline -> not publishing"
+      fi
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+build:dash:
+  stage: build
+  needs:
+    - job: test
+      artifacts: false
+  extends: [.docker-common]
+  script:
+    - echo "Building dashboard image as $IMAGE_DASH:$TAG"
+    - docker build -f Dockerfile.dashboard --build-arg BASE_IMAGE="$BASE_IMAGE" -t "$IMAGE_DASH:$TAG" .
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        docker push "$IMAGE_DASH:$TAG"
+      else
+        echo "Not a tag pipeline -> not publishing"
+      fi
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# ---------------------------
+# Release artifact (tags only)
+# ---------------------------
+
+release:deploy:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs:
+    - job: build:pipe
+      artifacts: false
+    - job: build:dash
+      artifacts: false
+  rules:
+    - if: $CI_COMMIT_TAG
+  before_script:
+    - |
+      if command -v apk >/dev/null 2>&1; then
+        apk add --no-cache tar gzip coreutils
+      elif command -v apt-get >/dev/null 2>&1; then
+        apt-get update && apt-get install -y tar gzip coreutils && rm -rf /var/lib/apt/lists/*
+      fi
+  script:
+    - test -d deploy
+    - export REL_TGZ="deploy-${CI_COMMIT_TAG}.tar.gz"
+    - tar -czf "$REL_TGZ" deploy
+    - sha256sum "$REL_TGZ" > "${REL_TGZ}.sha256"
+    - ls -la "$REL_TGZ" "${REL_TGZ}.sha256"
+  artifacts:
+    name: "deploy-${CI_COMMIT_TAG}"
+    paths:
+      - "deploy-${CI_COMMIT_TAG}.tar.gz"
+      - "deploy-${CI_COMMIT_TAG}.tar.gz.sha256"
+    expire_in: 1 year
+  release:
+    tag_name: "$CI_COMMIT_TAG"
+    name: "Release $CI_COMMIT_TAG"
+    description: |
+      Automated release for tag $CI_COMMIT_TAG.
+
+      Container images published:
+      - $CI_REGISTRY_IMAGE/cpt-ops-log:$CI_COMMIT_TAG
+      - $CI_REGISTRY_IMAGE/cpt-ops-log-dashboard:$CI_COMMIT_TAG
+    assets:
+      links:
+        - name: "deploy-${CI_COMMIT_TAG}.tar.gz"
+          url: "$CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/raw/deploy-${CI_COMMIT_TAG}.tar.gz"
+        - name: "deploy-${CI_COMMIT_TAG}.tar.gz.sha256"
+          url: "$CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/raw/deploy-${CI_COMMIT_TAG}.tar.gz.sha256"

@@ -1,0 +1,56 @@
+{
+  "keep_cols": [
+    "timestamp",
+    "Alpha [deg]",
+    "Tune ID",
+    "Tune Energy [MeV]",
+    "AMAKI",
+    "MMAC3A",
+    "DMAF1",
+    "DMAD1L",
+    "DMAD1R",
+    "KMA3",
+    "KMA5",
+    "AMA1",
+    "AMA2",
+    "AMA3",
+    "FMA1xL",
+    "FMA1xR",
+    "KMA8",
+    "MMBC1A",
+    "KMB0",
+    "AMF1",
+    "AMF2",
+    "AMF3"
+  ],
+
+  "rename": {
+    "Alpha [deg]": "alpha",
+    "Tune ID": "tune_id",
+    "Tune Energy [MeV]": "tune_energy"
+  },
+
+  "coerce": {
+    "tune_id": "Int64",
+    "alpha": "Int64",
+    "tune_energy_mev": "Float64"
+  },
+
+  "required": ["timestamp", "tune_id"],
+
+  "dedupe": {
+    "keys": ["timestamp", "tune_id"],
+    "tie_break": "row_hash"
+  },
+
+  "ranges_soft": {
+    "tune_energy_mev": { "between": [50, 250] }
+  },
+
+  "sort_by": ["timestamp", "tune_id"],
+
+  "units": {
+    "tune_energy_mev": "MeV",
+    "alpha": "deg"
+  }
+}

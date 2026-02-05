@@ -1,0 +1,207 @@
+/* Responsive dashboard layout (header + sidebar + warnings + plot) */
+
+:root{
+  --panel-bg: #f8fafc;
+  --panel-radius: 10px;
+  --gap: 12px;
+}
+
+/* Grid: header on top; left sidebar; right column has warnings (shrink-to-content) over plot */
+#app-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  /* Use min-content for the warnings row so it never stretches unnecessarily */
+  grid-template-rows: auto min-content 1fr;
+  grid-template-areas:
+    "header header"
+    "sidebar alerts"
+    "sidebar plot";
+  gap: var(--gap);
+  padding: var(--gap);
+  box-sizing: border-box;
+  min-height: 100vh;
+  align-items: start; /* prevent grid items from stretching vertically */
+}
+
+/* Regions */
+#header  {
+  grid-area: header;
+  background: var(--panel-bg);
+  color: #000;
+  padding: 10px 14px;
+  border-radius: var(--panel-radius);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+#sidebar {
+  grid-area: sidebar;
+  background: var(--panel-bg);
+  padding: 12px;
+  border-radius: var(--panel-radius);
+
+  /* Sticky but do NOT force a fixed height (fixed heights make the warnings row stretch). */
+  position: sticky;
+  top: var(--gap);
+  align-self: start;
+
+  /* Let content define height; cap it to viewport to keep sidebar usable. */
+  height: auto;
+  max-height: calc(100vh - (2 * var(--gap)));
+  overflow: auto;
+}
+
+#alerts {
+  grid-area: alerts;
+  background: var(--panel-bg);
+  padding: 12px;
+  border-radius: var(--panel-radius);
+
+  align-self: start;
+  height: auto;
+  overflow: visible; /* IMPORTANT: no internal scrolling; page grows as needed */
+}
+
+#plot {
+  grid-area: plot;
+  background: var(--panel-bg);
+  padding: 12px;
+  border-radius: var(--panel-radius);
+
+  /* Do not clip plots; let Plotly manage overflow */
+  overflow: visible;
+  min-height: 0;
+}
+
+/* Header: 2-line title + meta */
+.header-left { display: flex; flex-direction: column; gap: 2px; }
+#header-title { font-weight: 700; font-size: 24px; line-height: 1.2; }
+#header-meta  { font-weight: 400; font-size: 14px; color: #000; }
+
+/* Header nav (if you keep any links there) */
+#header nav a { color: #64748b; margin-left: 12px; text-decoration: none; }
+#header nav a:hover { color: #0f172a; text-decoration: underline; }
+
+/* Sidebar nav */
+#sidebar nav a {
+  display: block;
+  color: #0f172a;
+  text-decoration: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+#sidebar nav a:hover { background: #e2e8f0; }
+
+/* Sidebar settings */
+.sidebar-sep {
+  border: 0;
+  border-top: 1px solid rgba(100, 116, 139, 0.25);
+  margin: 10px 0;
+}
+
+.sidebar-hint {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.sidebar-controls { margin-top: 4px; }
+
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-panel .ctrl label {
+  display: block;
+  font-size: 12px;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.sidebar-panel .ctrl-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Make Dash controls fit the sidebar width */
+.sidebar-panel input,
+.sidebar-panel .Select-control,
+.sidebar-panel .Select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Warnings list */
+#alerts-body { display: block; }
+.warning-item { margin-top: 8px; }
+.empty-state { color: #64748b; font-style: italic; }
+
+/* --- Plot sizing -------------------------------------------------
+   Plotly graphs are responsive in width; for height we provide utility classes.
+   Assign className="graph-primary" (single main chart) or "graph-secondary"
+   (shorter charts) on dcc.Graph components. */
+
+.graph-primary { height: clamp(420px, 68vh, 880px); }
+.graph-secondary { height: clamp(340px, 52vh, 720px); }
+
+/* Ensure Plotly uses the outer div height */
+.graph-primary > div,
+.graph-secondary > div { height: 100% !important; }
+.graph-primary .js-plotly-plot,
+.graph-secondary .js-plotly-plot,
+.graph-primary .plot-container,
+.graph-secondary .plot-container { height: 100% !important; }
+
+/* Optional: a clean vertical stack helper (if you have multiple graphs on a page) */
+.viz-stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* --- Responsive: collapse to single column on smaller screens --- */
+@media (max-width: 1024px) {
+  #app-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto min-content min-content 1fr;
+    grid-template-areas:
+      "header"
+      "sidebar"
+      "alerts"
+      "plot";
+  }
+
+  /* On small screens, sticky sidebar often causes awkward jumps; disable */
+  #sidebar { position: static; max-height: none; }
+  #sidebar .Select-option,
+  #sidebar .Select-value-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* --- Text-based date range inputs (replacement for DatePickerRange) --- */
+.date-range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.date-range-inputs .text-input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.date-range-arrow {
+  flex: 0 0 auto;
+  opacity: 0.7;
+}
+
+.control-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.75;
+}

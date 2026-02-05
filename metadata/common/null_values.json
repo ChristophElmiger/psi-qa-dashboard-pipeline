@@ -1,0 +1,5 @@
+{
+  "na_values_global": ["", "NA", "N/A", "null", "-", "NaN"],
+  "null_dates_global": ["1900-01-01", "1970-01-01"],
+  "null_times_global": ["00:00:00"]
+}

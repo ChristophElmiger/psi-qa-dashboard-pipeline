@@ -1,0 +1,333 @@
+{
+  "BTVS_2025_summary_f3": {
+    "csv_options": {"skiprows": 1},
+    "time_profile": "date_and_time",
+    "cols": [
+      "Date",
+      "Time",
+      "Alpha [deg]",
+      "Tune ID",
+      "Tune Energy [MeV]",
+      "AMAKI",
+      "MMAC3A",
+      "DMAF1",
+      "DMAD1L",
+      "DMAD1R",
+      "KMA3",
+      "KMA5",
+      "AMA1",
+      "AMA1t",
+      "FMA1xL",
+      "FMA1xR",
+      "AMA2",
+      "AMA2t",
+      "AMA3",
+      "AMA3t",
+      "KMA8",
+      "MMBC1A",
+      "KMB0",
+      "AMF1",
+      "AMF1t",
+      "AMF2",
+      "AMF2t",
+      "AMF3",
+      "AMF3t",
+      "TRATIO",
+      "SMMCC1A"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Time": "string",
+      "Alpha [deg]": "Int64",
+      "Tune ID": "Int64",
+      "Tune Energy [MeV]": "Float64",
+      "AMAKI": "Int64",
+      "MMAC3A": "Int64",
+      "DMAF1": "Int64",
+      "DMAD1L": "Int64",
+      "DMAD1R": "Int64",
+      "KMA3": "Int64",
+      "KMA5": "Int64",
+      "AMA1": "Int64",
+      "AMA1t": "Int64",
+      "FMA1xL": "Int64",
+      "FMA1xR": "Int64",
+      "AMA2": "Int64",
+      "AMA2t": "Int64",
+      "AMA3": "Int64",
+      "AMA3t": "Int64",
+      "KMA8": "Int64",
+      "MMBC1A": "Int64",
+      "KMB0": "Int64",
+      "AMF1": "Int64",
+      "AMF1t": "Int64",
+      "AMF2": "Int64",
+      "AMF2t": "Int64",
+      "AMF3": "Int64",
+      "AMF3t": "Int64",
+      "TRATIO": "Int64",
+      "SMMCC1A": "Int64"
+    },
+    "units": {
+      "Alpha [deg]": "deg",
+      "Tune Energy [MeV]": "MeV"
+    },
+    "hard_constraints": {
+      "Alpha [deg]": [-180, 180]
+    }
+  },
+  "Field_parameters_2025": {
+    "time_profile": "date_only",
+    "cols": [
+      "Date",
+      "Patient",
+      "Fr",
+      "Field",
+      "Gantry angle [deg]",
+      "No. of spots",
+      "Min. beam energy [MeV]",
+      "Max. beam energy [MeV]",
+      "U scanning range [cm]",
+      "T scanning range [cm]"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Patient": "string",
+      "Fr": "Int64",
+      "Field": "string",
+      "Gantry angle [deg]": "Float64",
+      "No. of spots": "Int64",
+      "Min. beam energy [MeV]": "Float64",
+      "Max. beam energy [MeV]": "Float64",
+      "U scanning range [cm]": "Float64",
+      "T scanning range [cm]": "Float64"
+    },
+    "units": {
+      "Gantry angle [deg]":  "deg",
+      "Min. beam energy [MeV]":  "MeV",
+      "Max. beam energy [MeV]":  "MeV",
+      "U scanning range [cm]":  "cm",
+      "T scanning range [cm]": "cm"
+    },
+    "hard_constraints": {
+      "Gantry angle [deg]": [-180, 180]
+    }
+  },
+  "ILK_2025_spec": {
+    "time_profile": "date_and_time_ms",
+    "cols": [
+      "Date",
+      "Time",
+      "Patient",
+      "Fr",
+      "Field",
+      "SBNO",
+      "ILK"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Time": "string",
+      "Patient": "string",
+      "Fr": "Int64",
+      "Field": "string",
+      "SBNO": "Int64",
+      "ILK": "string"
+    }
+  },
+  "ILK_2025_sum": {
+    "time_profile": "date_and_time",
+    "cols": [
+      "Date",
+      "Time",
+      "Patient",
+      "Fr",
+      "Treatment",
+      "Num. ILK"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Time": "string",
+      "Patient": "string",
+      "Fr": "Int64",
+      "Treatment": "string",
+      "Num. ILK": "Int64"
+    }
+  },
+  "Monitor_statistics_2025": {
+    "time_profile": "date_only",
+    "cols": [
+      "Date",
+      "Patient",
+      "Fr",
+      "PT-corr",
+      "M1 total dose [MU]",
+      "M2 total dose [MU]",
+      "M1 dose dev. [MU]",
+      "M2 dose dev. [MU]",
+      "M1 skipped dose [MU]",
+      "M2 skipped dose [MU]",
+      "M1 mean dev. [MU]",
+      "M2 mean dev. [MU]",
+      "M1 mean dev. [%]",
+      "M2 mean dev. [%]"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Patient": "string",
+      "Fr": "Int64",
+      "PT-corr": "Float64",
+      "M1 total dose [MU]": "Int64",
+      "M2 total dose [MU]": "Int64",
+      "M1 dose dev. [MU]": "Float64",
+      "M2 dose dev. [MU]": "Float64",
+      "M1 skipped dose [MU]": "Int64",
+      "M2 skipped dose [MU]": "Int64",
+      "M1 mean dev. [MU]": "Float64",
+      "M2 mean dev. [MU]": "Float64",
+      "M1 mean dev. [%]": "Float64",
+      "M2 mean dev. [%]": "Float64"
+    },
+    "units": {
+      "M1 total dose [MU]": "MU",
+      "M2 total dose [MU]": "MU",
+      "M1 dose dev. [MU]": "MU",
+      "M2 dose dev. [MU]": "MU",
+      "M1 skipped dose [MU]": "MU",
+      "M2 skipped dose [MU]": "MU",
+      "M1 mean dev. [MU]": "MU",
+      "M2 mean dev. [MU]": "MU",
+      "M1 mean dev. [%]": "%",
+      "M2 mean dev. [%]": "%"
+    },
+    "na_values_by_column": {
+      "M1 total dose [MU]": [9999999],
+      "M2 total dose [MU]": [9999999]
+    }
+  },
+  "Position_residuals_2025": {
+    "time_profile": "date_only",
+    "cols": [
+      "Date",
+      "Patient",
+      "Fr",
+      "Field",
+      "U mean unweighted [mm]",
+      "U std. unweighted [mm]",
+      "T mean unweighted [mm]",
+      "T std. unweighted [mm]",
+      "U mean weighted [mm]",
+      "U std. weighted [mm]",
+      "T mean weighted [mm]",
+      "T std. weighted [mm]",
+      "Gantry angle [deg]",
+      "No. of spots",
+      "Min. beam energy [MeV]",
+      "Max. beam energy [MeV]",
+      "U scanning range [cm]",
+      "T scanning range [cm]"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Patient": "string",
+      "Fr": "Int64",
+      "Field": "string",
+      "U mean unweighted [mm]": "Float64",
+      "U std. unweighted [mm]": "Float64",
+      "T mean unweighted [mm]": "Float64",
+      "T std. unweighted [mm]": "Float64",
+      "U mean weighted [mm]": "Float64",
+      "U std. weighted [mm]": "Float64",
+      "T mean weighted [mm]": "Float64",
+      "T std. weighted [mm]": "Float64",
+      "Gantry angle [deg]": "Float64",
+      "No. of spots": "string",
+      "Min. beam energy [MeV]": "Float64",
+      "Max. beam energy [MeV]": "Float64",
+      "U scanning range [cm]": "Float64",
+      "T scanning range [cm]": "Float64"
+    },
+    "units": {
+      "U mean unweighted [mm]": "mm",
+      "U std. unweighted [mm]": "mm",
+      "T mean unweighted [mm]": "mm",
+      "T std. unweighted [mm]": "mm",
+      "U mean weighted [mm]": "mm",
+      "U std. weighted [mm]": "mm",
+      "T mean weighted [mm]": "mm",
+      "T std. weighted [mm]": "mm",
+      "Gantry angle [deg]": "deg",
+      "Min. beam energy [MeV]": "MeV",
+      "Max. beam energy [MeV]": "MeV",
+      "U scanning range [cm]": "cm",
+      "T scanning range [cm]": "cm"
+    },
+    "missing_delim": [
+      "T std. weighted [mm]",
+      "Gantry angle [deg]"
+    ]
+  },
+  "Skipped_Dose_2025_sum": {
+    "time_profile": "date_only",
+    "cols": [
+      "Date",
+      "Patient",
+      "Fr",
+      "# spots",
+      "Dose [MU]",
+      "Dose [%]",
+      "Median [MU]",
+      "Std [MU]",
+      "Max [MU]"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Patient": "string",
+      "Fr": "Int64",
+      "# spots": "Int64",
+      "Dose [MU]": "Int64",
+      "Dose [%]": "Float64",
+      "Median [MU]": "Int64",
+      "Std [MU]": "Int64",
+      "Max [MU]": "Int64"
+    },
+    "units": {
+      "Dose [MU]": "MU",
+      "Dose [%]": "%",
+      "Median [MU]": "MU",
+      "Std [MU]": "MU",
+      "Max [MU]": "MU"
+    },
+    "na_values_by_column": {
+      "Dose [MU]": 99999,
+      "Dose [%]": 99999.00,
+      "Median [MU]": 99999,
+      "Std [MU]": 99999,
+      "Max [MU]": 99999
+    }
+  },
+  "Warnings_2025_summary": {
+    "time_profile": "date_only",
+    "cols": [
+      "Date",
+      "Patient",
+      "Fraction",
+      "Treatment",
+      "Status",
+      "Parameter",
+      "Measured value",
+      "Tolerance",
+      "Unit"
+    ],
+    "col_types": {
+      "Date": "string",
+      "Patient": "string",
+      "Fraction": "Int64",
+      "Treatment": "string",
+      "Status": "string",
+      "Parameter": "string",
+      "Measured value": "Float64",
+      "Tolerance": "Float64",
+      "Unit": "string"
+    }
+  }
+}

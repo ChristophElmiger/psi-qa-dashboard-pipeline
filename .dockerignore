@@ -1,0 +1,49 @@
+# Deny everything by default
+**
+
+# ---- Packaging metadata needed for hatchling build/install ----
+!pyproject.toml
+!README.md
+
+# (only if you actually have them and want included in the sdist/wheel)
+!LICENSE*
+!MANIFEST.in
+
+# ---- Runtime code you actually need ----
+!src/
+!src/cpt_shared/
+!src/cpt_shared/**
+
+!src/cpt_ops_log_dashboard/
+!src/cpt_ops_log_dashboard/**
+
+!src/cpt_ops_log_pipeline/
+!src/cpt_ops_log_pipeline/**
+
+!metadata/
+!metadata/**
+
+# ---- Belt & suspenders: never ship junk ----
+.git/
+.vscode/
+.idea/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.cache/
+.venv/
+.env
+*.env
+
+# generated / runtime artifacts
+landing/
+reports/
+deploy/
+logs/
+data/
+ingest/
+state/
+dist/
+build/

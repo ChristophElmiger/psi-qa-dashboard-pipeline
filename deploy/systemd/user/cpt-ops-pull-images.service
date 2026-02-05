@@ -1,0 +1,16 @@
+[Unit]
+Description=CPT-OPS pull container images (rootless Podman)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/cpt-ops/cpt-ops-config.env
+
+ExecStartPre=%h/.config/cpt-ops/bin/podman-login-cr-gitlab.sh
+ExecStartPre=-%h/.config/cpt-ops/bin/podman-prune-cpt-ops.sh
+
+ExecStart=/usr/bin/podman pull ${CONTAINER_INGEST}:${REGISTRY_TAG}
+ExecStart=/usr/bin/podman pull ${CONTAINER_DASHBOARD}:${REGISTRY_TAG}
+
+TimeoutStartSec=0

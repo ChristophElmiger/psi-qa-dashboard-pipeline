@@ -1,0 +1,40 @@
+{
+  "keep_cols": [
+    "timestamp",
+    "Patient",
+    "Fr",
+    "Field",
+    "SBNO",
+    "ILK"
+  ],
+
+  "rename": {
+    "Patient": "patient_id",
+    "Fr": "fraction",
+    "Field": "field",
+    "SBNO": "sbno",
+    "ILK": "ilk"
+  },
+
+  "coerce": {
+    "patient_id": "string",
+    "fraction": "Int64",
+    "field": "string",
+    "sbno": "Int64",
+    "ilk": "string"
+  },
+
+  "required": ["timestamp", "patient_id", "fraction", "field", "sbno"],
+
+  "dedupe": {
+    "keys": ["patient_id", "fraction", "field", "sbno", "timestamp"],
+    "tie_break": "row_hash"
+  },
+
+  "ranges_soft": {
+    "fraction": { "between":  [0, 100] },
+    "sbno": { "gte": 0 }
+  },
+
+  "sort_by": ["timestamp", "patient_id", "fraction", "field", "sbno"]
+}

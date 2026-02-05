@@ -1,0 +1,37 @@
+{
+  "keep_cols": [
+    "timestamp",
+    "Patient",
+    "Fr",
+    "Treatment",
+    "Num. ILK"
+  ],
+
+  "rename": {
+    "Patient": "patient_id",
+    "Fr": "fraction",
+    "Treatment": "treatment",
+    "Num. ILK": "num_ilk"
+  },
+
+  "coerce": {
+    "patient_id": "string",
+    "fraction": "Int64",
+    "treatment": "string",
+    "num_ilk": "Int64"
+  },
+
+  "required": ["timestamp", "patient_id", "fraction"],
+
+  "dedupe": {
+    "keys": ["patient_id", "fraction", "timestamp"],
+    "tie_break": "row_hash"
+  },
+
+  "ranges_soft": {
+    "fraction": { "between": [0, 100]},
+    "num_ilk": { "gte": 0 }
+  },
+
+  "sort_by": ["timestamp", "patient_id", "fraction"]
+}

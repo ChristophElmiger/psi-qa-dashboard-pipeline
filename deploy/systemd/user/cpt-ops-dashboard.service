@@ -1,0 +1,23 @@
+[Unit]
+Description=CPT-OPS dashboard (rootless Podman)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/.config/cpt-ops/cpt-ops-config.env
+
+ExecStartPre=/usr/bin/test -d ${DATA_DIR}
+ExecStartPre=/usr/bin/test -n ${DASHBOARD_PORT}
+
+ExecStart=/usr/bin/podman run --pull=never --name cpt-ops-dashboard --replace --userns keep-id:uid=10001,gid=10001 --security-opt=no-new-privileges -e GANTRY_DATA_ROOT=/data -v ${DATA_DIR}:/data:Z,ro -p ${DASHBOARD_PORT}:8050 ${CONTAINER_DASHBOARD}:${REGISTRY_TAG}
+
+ExecStop=/usr/bin/podman stop -t 20 cpt-ops-dashboard
+ExecStopPost=-/usr/bin/podman rm -f cpt-ops-dashboard
+
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=0
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

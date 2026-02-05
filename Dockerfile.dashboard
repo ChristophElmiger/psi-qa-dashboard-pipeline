@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1
+ARG BASE_IMAGE=python:3.12-slim-trixie
+
+FROM ${BASE_IMAGE} AS builder
+WORKDIR /app
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Only needed in builder stage (won't bloat final image)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy only what is needed (pair with allowlist .dockerignore)
+COPY pyproject.toml README.md ./
+COPY src/ ./src/
+
+RUN python -m venv /venv \
+ && /venv/bin/pip install -U pip setuptools wheel \
+ && /venv/bin/pip install --no-cache-dir ".[dashboard]"
+
+FROM ${BASE_IMAGE} AS runtime
+ARG APP_UID=10001
+ARG APP_GID=10001
+
+ENV TZ=Europe/Zurich \
+    GANTRY_DATA_ROOT=/data \
+    PATH="/venv/bin:${PATH}" \
+    HOME=/tmp \
+    XDG_CACHE_HOME=/tmp/.cache \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates tzdata libgomp1; \
+    rm -rf /var/lib/apt/lists/*; \
+    groupadd -g "${APP_GID}" app; \
+    useradd  -u "${APP_UID}" -g "${APP_GID}" -m -d /app -s /usr/sbin/nologin app; \
+    mkdir -p /data /tmp/.cache; \
+    chown -R app:app /data /tmp/.cache; \
+    chmod -R g=u /data
+
+COPY --from=builder /venv /venv
+
+USER app
+EXPOSE 8050
+ENTRYPOINT ["cpt-ops-log-dashboard"]
+CMD ["--host", "0.0.0.0", "--port", "8050"]

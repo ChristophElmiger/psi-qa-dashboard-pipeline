@@ -1,0 +1,103 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cpt-ops-log"
+version = "0.2.0"
+description = "CPT Ops Log pipeline (Bronze/Silver/Gold marts) + dashboard, with Gantry2/OPTIS2 compatibility"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Your Team" }]
+keywords = ["duckdb","parquet","etl","proton therapy","psi","optis2","gantry2","ops log","anomaly detection","dash","plotly"]
+
+# Core runtime deps (pipeline/library)
+dependencies = [
+  "duckdb>=1.0.0",
+  "pandas>=2.2.2",
+  "pydantic>=2.7.0",
+  "pydantic-settings>=2.2.1",
+  "python-dateutil>=2.9.0.post0",
+  "pytz>=2025.1",
+]
+
+[project.optional-dependencies]
+pipeline = [
+  "pandera>=0.20.0",
+  "click>=8.1.7",
+  "zstandard>=0.22.0",
+  "fasteners>=0.19",
+  "blake3>=0.4.1",
+]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-cov>=5.0.0",
+  "pytest-xdist>=3.6.0",
+  "ruff>=0.6.0",
+  "mypy>=1.11.0",
+  "types-python-dateutil>=2.9.0.20240316",
+  "build>=1.2.1",
+  "dash[testing]>=2.14.0",
+]
+viz = [
+  "matplotlib>=3.9.0",
+  "seaborn>=0.13.2",
+  "kaleido>=0.2.1",
+]
+dashboard = [
+  "dash>=2.14.0",
+  "plotly>=5.22.0",
+  "diskcache>=5.6.3",
+  "gunicorn>=23.0.0",
+]
+
+[project.scripts]
+cpt-ops-log           = "cpt_ops_log_pipeline.cli.run:run"
+cpt-ops-archive       = "cpt_ops_log_pipeline.cli.archive:main"
+cpt-ops-make-bronze   = "cpt_ops_log_pipeline.cli.bronze:main"
+cpt-ops-make-silver   = "cpt_ops_log_pipeline.cli.silver:main"
+cpt-ops-make-marts    = "cpt_ops_log_pipeline.cli.marts:main"
+cpt-ops-log-dashboard = "cpt_ops_log_dashboard.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+  "src/cpt_ops_log_pipeline",
+  "src/cpt_ops_log_dashboard",
+  "src/cpt_shared",
+]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["experiments", "notebooks", "scratch"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501", "F841"]  # long lines, unused locals
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+follow_imports = "skip"
+warn_unused_ignores = false
+namespace_packages = true
+explicit_package_bases = true
+check_untyped_defs = false
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = [
+  "pandas", "pandas.*",
+  "polars", "polars.*",
+  "duckdb", "duckdb.*",
+  "fasteners", "fasteners.*",
+  "pyarrow", "pyarrow.*",
+  "plotly", "plotly.*",
+  "statsmodels", "statsmodels.*",
+  "uvicorn", "starlette", "starlette.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["experiments", "notebooks", "scratch"]

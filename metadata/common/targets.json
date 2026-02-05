@@ -1,0 +1,13 @@
+{
+  "defaults": {
+    "bronze": true,
+    "silver": true
+  },
+
+  "overrides": {
+    "Skipped_Dose_2025_sum": {
+      "bronze": true,
+      "silver": false
+    }
+  }
+}

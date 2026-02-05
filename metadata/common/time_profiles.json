@@ -1,0 +1,61 @@
+{
+  "date_only": {
+    "description": "Date column only; build a naive timestamp at 00:00:00 from Date.",
+    "timestamp_out": "timestamp",
+    "time_columns": ["Date"],
+    "date_format": "%Y-%m-%d",
+    "time_format": "%H:%M:%S",
+    "default_time": "00:00:00",
+    "compose_template": "{Date} {default_time}",
+    "datetime_format": "%Y-%m-%d %H:%M:%S",
+    "infer": true,
+    "dayfirst": false,
+    "yearfirst": true,
+    "null_dates": ["", "1900-01-01", "1970-01-01"],
+    "null_times": ["", "00:00:00"],
+    "min_parse_rate": 0.8,
+    "granularity": "day",
+    "emit_has_time_flag": true,
+    "has_time_flag_name": "timestamp_has_time"
+  },
+
+  "date_and_time": {
+    "description": "Separate Date and Time columns; naive timestamp to second precision.",
+    "timestamp_out": "timestamp",
+    "time_columns": ["Date", "Time"],
+    "date_format": "%Y-%m-%d",
+    "time_format": "%H:%M:%S",
+    "default_time": "00:00:00",
+    "compose_template": "{Date} {Time}",
+    "datetime_format": "%Y-%m-%d %H:%M:%S",
+    "infer": true,
+    "dayfirst": false,
+    "yearfirst": true,
+    "null_dates": ["", "1900-01-01", "1970-01-01"],
+    "null_times": ["", "00:00:00"],
+    "min_parse_rate": 0.8,
+    "granularity": "second",
+    "emit_has_time_flag": true,
+    "has_time_flag_name": "timestamp_has_time"
+  },
+
+  "date_and_time_ms": {
+    "description": "Separate Date and Time columns; naive timestamp with fractional seconds.",
+    "timestamp_out": "timestamp",
+    "time_columns": ["Date", "Time"],
+    "date_format": "%Y-%m-%d",
+    "time_format": "%H:%M:%S.%f",
+    "default_time": "00:00:00.000000",
+    "compose_template": "{Date} {Time}",
+    "datetime_format": "%Y-%m-%d %H:%M:%S.%f",
+    "infer": true,
+    "dayfirst": false,
+    "yearfirst": true,
+    "null_dates": ["", "1900-01-01", "1970-01-01"],
+    "null_times": ["", "00:00:00.000000", "00:00:00"],
+    "min_parse_rate": 0.8,
+    "granularity": "millisecond",
+    "emit_has_time_flag": true,
+    "has_time_flag_name": "timestamp_has_time"
+  }
+}

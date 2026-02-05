@@ -1,0 +1,47 @@
+repos:
+  - repo: local
+    hooks:
+      # -----------------------
+      # CI: lint
+      # -----------------------
+      - id: ruff-check
+        name: ruff check .
+        entry: ruff check .
+        language: system
+        pass_filenames: false
+        types: [python]
+        stages: [pre-commit]
+
+      # -----------------------
+      # CI: typecheck
+      # -----------------------
+      - id: mypy-src
+        name: mypy src
+        entry: mypy src
+        language: system
+        pass_filenames: false
+        types: [python]
+        stages: [pre-commit]
+
+      # -----------------------
+      # CI: test
+      # -----------------------
+      # Runs on pre-push by default to avoid 30–120s delays on every commit,
+      # but it is still the same command as CI.
+      - id: pytest-ci
+        name: pytest (CI args)
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        entry: >
+          python -c "import os, sys; os.makedirs('reports', exist_ok=True);
+          import pytest;
+          raise SystemExit(pytest.main(['-q','--maxfail=1','--disable-warnings','--cov=./','--cov-report=xml:reports/coverage.xml']))"
+        # Not restricted to python files: tests may fail due to configs/assets/etc.
+        always_run: true
+
+default_language_version:
+  python: python3.12
+
+exclude: |
+  (^|/)(experiments|notebooks|scratch)(/|$)

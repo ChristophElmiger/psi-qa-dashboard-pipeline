@@ -1,0 +1,76 @@
+{
+  "keep_cols": [
+    "timestamp",
+    "Patient",
+    "Fr",
+    "Field",
+    "U mean unweighted [mm]",
+    "U std. unweighted [mm]",
+    "T mean unweighted [mm]",
+    "T std. unweighted [mm]",
+    "U mean weighted [mm]",
+    "U std. weighted [mm]",
+    "T mean weighted [mm]",
+    "T std. weighted [mm]"
+  ],
+
+  "rename": {
+    "Patient": "patient_id",
+    "Fr": "fraction",
+    "Field": "field",
+    "U mean unweighted [mm]": "u_mean_unweighted",
+    "U std. unweighted [mm]": "u_std_unweighted",
+    "T mean unweighted [mm]": "t_mean_unweighted",
+    "T std. unweighted [mm]": "t_std_unweighted",
+    "U mean weighted [mm]": "u_mean_weighted",
+    "U std. weighted [mm]": "u_std_weighted",
+    "T mean weighted [mm]": "t_mean_weighted",
+    "T std. weighted [mm]": "t_std_weighted"
+  },
+
+  "coerce": {
+    "patient_id": "string",
+    "fraction": "Int64",
+    "field": "string",
+    "u_mean_unweighted": "Float64",
+    "u_std_unweighted": "Float64",
+    "t_mean_unweighted": "Float64",
+    "t_std_unweighted": "Float64",
+    "u_mean_weighted": "Float64",
+    "u_std_weighted": "Float64",
+    "t_mean_weighted": "Float64",
+    "t_std_weighted": "Float64"
+  },
+
+  "required": ["timestamp", "patient_id", "fraction", "field"],
+
+  "dedupe": {
+    "keys": ["patient_id", "fraction", "field", "timestamp"],
+    "tie_break": "row_hash"
+  },
+
+  "ranges_soft": {
+    "u_std_unweighted": { "gte": 0 },
+    "t_std_unweighted": { "gte": 0 },
+    "u_std_weighted":   { "gte": 0 },
+    "t_std_weighted":   { "gte": 0 },
+
+    "u_mean_unweighted": { "between": [-1, 1] },
+    "t_mean_unweighted": { "between": [-1, 1] },
+    "u_mean_weighted":   { "between": [-1, 1] },
+    "t_mean_weighted":   { "between": [-1, 1] }
+  },
+
+  "sort_by": ["timestamp", "patient_id", "fraction", "field"],
+
+  "units": {
+    "u_mean_unweighted": "mm",
+    "u_std_unweighted": "mm",
+    "t_mean_unweighted": "mm",
+    "t_std_unweighted": "mm",
+    "u_mean_weighted": "mm",
+    "u_std_weighted": "mm",
+    "t_mean_weighted": "mm",
+    "t_std_weighted": "mm"
+  }
+}

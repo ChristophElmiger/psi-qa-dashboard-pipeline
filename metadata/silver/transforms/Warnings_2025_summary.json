@@ -1,0 +1,54 @@
+{
+  "keep_cols": [
+    "timestamp",
+    "Patient",
+    "Fraction",
+    "Treatment",
+    "Status",
+    "Parameter",
+    "Measured value",
+    "Expected value",
+    "Tolerance",
+    "Unit"
+  ],
+
+  "rename": {
+    "Patient": "patient_id",
+    "Fraction": "fraction",
+    "Treatment": "treatment",
+    "Status": "status",
+    "Parameter": "parameter",
+    "Measured value": "measured_value",
+    "Expected value": "expected_value",
+    "Tolerance": "tolerance",
+    "Unit": "unit"
+  },
+
+  "coerce": {
+    "patient_id": "string",
+    "fraction": "Int64",
+    "treatment": "string",
+    "status": "string",
+    "parameter": "string",
+    "measured_value": "Float64",
+    "tolerance": "Float64",
+    "unit": "string"
+  },
+
+  "status_normalization": {
+      "map_exact": { "audited": "AUDITED" },
+      "map_regex": [
+        { "pattern": "^_DAILY_\\d+\\.audited$", "to": "AUDITED" }
+      ],
+      "unknown_to": null
+    },
+
+  "required": ["timestamp", "patient_id", "fraction", "status", "parameter"],
+
+  "dedupe": {
+    "keys": ["patient_id", "fraction", "parameter", "timestamp"],
+    "tie_break": "row_hash"
+  },
+
+  "sort_by": ["timestamp", "patient_id", "fraction", "parameter"]
+}

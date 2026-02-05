@@ -1,0 +1,18 @@
+[Unit]
+Description=CPT-OPS ingest (rootless Podman, oneshot)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/cpt-ops/cpt-ops-config.env
+
+ExecStartPre=/usr/bin/test -d ${DATA_DIR}
+ExecStartPre=/usr/bin/test -d ${LANDING_DIR}
+
+ExecStart=/usr/bin/podman run --pull=never --rm --name cpt-ops-ingest --userns keep-id:uid=10001,gid=10001 --security-opt=no-new-privileges -e GANTRY_DATA_ROOT=/data -e GANTRY_LANDING=/landing -v ${DATA_DIR}:/data:Z -v ${LANDING_DIR}:/landing:ro,Z ${CONTAINER_INGEST}:${REGISTRY_TAG} all
+
+TimeoutStartSec=0
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,8 @@
+{
+  "hard_defaults": {
+    "min": "2010-01-01T00:00:00",
+    "max_relative_now_days": 2,
+    "sentinels": ["1900-01-01", "1970-01-01 00:00:00"]
+  },
+  "overrides": {}
+}
