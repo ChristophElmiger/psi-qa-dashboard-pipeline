@@ -168,9 +168,3 @@ If services don’t start:
   ```bash
   journalctl --user -u cpt-ops-dashboard.service -e
   ```
-
----
-
-## Security note
-Treat raw exports and derived datasets as sensitive operational data.
-Do not commit real data into git; store `data/` in access-controlled locations.
